@@ -1,0 +1,19 @@
+音果 (yinguo)
+
+本项目以 Apache License 2.0 发布，包含并修改了以下项目的代码：
+
+- MyDouyin-Android-Tablet  https://github.com/catmint163/MyDouyin-Android-Tablet  (Apache-2.0)
+- MyDouyin-Android         https://github.com/065021/MyDouyin-Android             (Apache-2.0)
+- MyDouyin                 https://github.com/margbug01/MyDouyin                  (Apache-2.0)
+  Copyright 2026 margbug01；其第三方声明见 licenses/MyDouyin-NOTICE.txt
+
+涉及的文件：native/rust-core、native/hg-bridge、
+app/src/main/java/dev/margbug/mydouyin/core、app/src/main/assets/douyin-login-layout.js。
+
+主要改动：
+- rust-core：优化级别改为 3；新增抖音退出登录接口；新增 examples/devserver.rs。
+- hg-bridge：新增扫码登录、收藏、分类筛选、剧集分页接口（server/routes_hg_ext.go、
+  internal/hg/episodes_page.go）；新增 cmd/devserver。
+- douyin-login-layout.js：登录框按屏幕高度放大。
+
+红果接口使用 openhongguo  https://github.com/beilunyang/openhongguo  (Apache-2.0)。

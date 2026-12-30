@@ -1,0 +1,17 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+.private/
+artifacts/
+native/rust-core/target/
+app/src/main/jniLibs/
+*.apk
+*.jks
+*.keystore
+signing.properties
+.DS_Store
+.kotlin/
+nohup.out
