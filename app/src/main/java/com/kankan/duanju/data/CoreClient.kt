@@ -1,8 +1,13 @@
 package com.kankan.duanju.data
 
 import android.content.Context
+import android.os.ParcelFileDescriptor
+import android.system.Os
+import android.util.Log
 import dev.margbug.mydouyin.core.HgBridge
 import dev.margbug.mydouyin.core.RustCoreBridge
+import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.net.Proxy
 import java.net.ProxySelector
@@ -21,6 +26,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -39,6 +45,12 @@ private object LoopbackDirect : ProxySelector() {
     override fun connectFailed(uri: URI, address: SocketAddress, e: IOException) { getDefault()?.connectFailed(uri, address, e) }
 }
 
+/** 外网地址万一给的是 http，一律改成 https；只有本机核心走明文。 */
+private val HttpsOnly = Interceptor { chain ->
+    val r = chain.request()
+    chain.proceed(if (r.isHttps || r.url.host == "127.0.0.1") r else r.newBuilder().url(r.url.newBuilder().scheme("https").build()).build())
+}
+
 /**
  * 内嵌核心的客户端。抖音接口和签名在 Rust 里，红果在 Go 里，两者都在本进程内
  * 监听回环地址；这里只负责启动它们和发请求。
@@ -54,6 +66,7 @@ class CoreClient(context: Context, scope: CoroutineScope) {
     /** 外网下载（视频、封面）共用一个连接池。 */
     val http: OkHttpClient = OkHttpClient.Builder()
         .proxySelector(LoopbackDirect)
+        .addInterceptor(HttpsOnly)
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .build()
@@ -64,8 +77,10 @@ class CoreClient(context: Context, scope: CoroutineScope) {
         val files = context.filesDir.absolutePath
         val cache = context.cacheDir.absolutePath
         // 红果桥接起不来时抖音仍可用，所以它的失败不往外抛。
-        val hg = runCatching { json.decodeFromString<Started>(HgBridge.nativeStart(files, cache)) }
-            .getOrNull()?.takeIf { it.error == null } ?: Started()
+        val hg = runCatching { json.decodeFromString<Started>(HgBridge.nativeStart(realPath(context.filesDir), realPath(context.cacheDir))) }
+            .getOrElse { Started(error = it.toString()) }
+            .also { if (it.error != null) Log.w("Yinguo", "红果核心没有启动：${it.error}") }
+            .takeIf { it.error == null } ?: Started()
         val core = json.decodeFromString<Started>(RustCoreBridge.nativeStart(files, cache, hg.port, hg.token))
         if (core.error != null || core.port <= 0) throw CoreException(core.error ?: "播放核心没有启动")
         Endpoint("http://127.0.0.1:${core.port}", core.token)
@@ -128,6 +143,18 @@ class CoreClient(context: Context, scope: CoroutineScope) {
         const val DOUYIN_REFERER = "https://www.douyin.com/"
     }
 }
+
+/**
+ * 目录在磁盘上的真实位置。跑跑桌面的容器靠拦 libc 改写路径，Go 直接发系统调用拦不到，
+ * 拿应用眼里的路径去写会被拒绝；从已打开的文件反查就是真路径。平时两者指向同一处。
+ */
+private fun realPath(dir: File): String = runCatching {
+    dir.mkdirs()
+    val probe = File(dir, ".path")
+    FileOutputStream(probe).use { out ->
+        ParcelFileDescriptor.dup(out.fd).use { Os.readlink("/proc/self/fd/${it.fd}") }
+    }.also { probe.delete() }.removeSuffix("/.path")
+}.getOrDefault(dir.absolutePath)
 
 private suspend fun Call.await(): Response = suspendCancellableCoroutine { cont ->
     cont.invokeOnCancellation { cancel() }

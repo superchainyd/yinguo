@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 只有本机内嵌核心走明文，外网一律 HTTPS。 -->
+<!--
+  不能写 domain-config：装进跑跑桌面的容器后，同一进程里会再初始化一次桌面自己的应用，
+  系统见到按域名的规则和它对不上就抛「multiple conflicting per-domain rules」，一打开就崩。
+  本机内嵌核心要走明文，所以整体放开，外网由 CoreClient 的 HttpsOnly 保证走 HTTPS。
+-->
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false" />
-    <domain-config cleartextTrafficPermitted="true"><domain includeSubdomains="false">127.0.0.1</domain></domain-config>
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

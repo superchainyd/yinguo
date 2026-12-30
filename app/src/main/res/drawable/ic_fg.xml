@@ -1,4 +1,18 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#F4D58D" android:pathData="M68,30m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0" />
-    <path android:fillColor="#FFFFFF" android:pathData="M43,36c0,-3 3,-5 6,-3.4l25,15.6c3,1.8 3,6 0,7.8l-25,15.6c-3,1.8 -6,-0.4 -6,-3.4z" />
+<!-- 播放果：播放键长成一颗果子。坐标系同自适应图标 108×108。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="5.9" android:translateY="6.9" android:scaleX="0.89" android:scaleY="0.89">
+        <path android:pathData="M36,48 C36,38.5 44.5,35.6 52,39.8 L74,52.4 C81.4,56.6 81.4,65 74,69.2 L52,81.8 C44.5,86 36,83 36,73.6Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="36" android:startY="38" android:endX="66" android:endY="84">
+                    <item android:offset="0" android:color="#FFC15A" />
+                    <item android:offset="0.5" android:color="#FF7A3D" />
+                    <item android:offset="1" android:color="#E8333F" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:pathData="M42.5,51 C42.6,46.8 45.4,45 49,46.6" android:strokeColor="#FFFFFF" android:strokeAlpha="0.7" android:strokeWidth="2.6" android:strokeLineCap="round" />
+        <path android:fillColor="#5CCB7A" android:pathData="M51.5,38 C50.6,27.6 58.6,21.6 71.5,22.6 C71.6,33.6 63.4,39.8 51.5,38Z" />
+        <path android:pathData="M51.5,38 C55.6,32.4 60,28.8 65,26.8" android:strokeColor="#1F8A5B" android:strokeWidth="2" android:strokeLineCap="round" />
+    </group>
 </vector>
