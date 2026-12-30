@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.kankan.duanju.data.DouyinWeb
@@ -54,7 +55,7 @@ fun MinePage(m: AppModel) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = f.formSide, end = f.formSide, top = f.formHead, bottom = 40.dp), Arrangement.spacedBy(20.dp)) {
         if (f.phone) Label("我的", 52, weight = FontWeight.Black)
         if (f.phone) { Accounts(m, Modifier.fillMaxWidth()); Switches(m, Modifier.fillMaxWidth()) }
-        else Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) { Accounts(m, Modifier.weight(1f)); Switches(m, Modifier.weight(1f)) }
+        else Row(horizontalArrangement = Arrangement.spacedBy(40.dp)) { Accounts(m, Modifier.weight(1.4f)); Switches(m, Modifier.weight(1f)) }
     }
 }
 
@@ -75,14 +76,14 @@ private fun Accounts(m: AppModel, modifier: Modifier) {
 }
 
 @Composable
-private fun Account(name: String, color: Color, text: String, note: String, action: String?, onAction: () -> Unit = {}, picture: @Composable () -> Unit) {
+private fun Account(name: String, color: Color, text: String, note: String, action: String?, onAction: () -> Unit = {}, side: Dp = 216.dp, picture: @Composable () -> Unit) {
     val look = LocalLook.current
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(R.card)).background(look.surf).padding(28.dp),
         Arrangement.spacedBy(32.dp), Alignment.CenterVertically,
     ) {
         val shape = RoundedCornerShape(R.small)
-        Box(Modifier.size(216.dp).clip(shape).background(Color.White).border(2.dp, look.line, shape), Alignment.Center) { picture() }
+        Box(Modifier.size(side).clip(shape).background(Color.White).border(2.dp, look.line, shape), Alignment.Center) { picture() }
         Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
             Label(name, 40, color = color, weight = FontWeight.Black)
             Label(text, 30, weight = FontWeight.Medium, maxLines = 2)
@@ -128,11 +129,11 @@ private fun HongguoQr(m: AppModel) {
             dead = true
         }
     }
-    Account("红果", LocalLook.current.ink, text, "不登录也能看，记录只存在车机上", null) {
+    Account("红果", LocalLook.current.ink, text, "不登录也能看，记录只存在车机上", null, side = 400.dp) { // 隔着座位用手机扫，要够大
         Box(Modifier.fillMaxSize().background(Color.White).press { if (dead) round++ }, Alignment.Center) {
             val img = image
             when {
-                img != null -> Image(img, "红果登录二维码", Modifier.fillMaxSize().padding(8.dp).graphicsLayer { alpha = if (dead) 0.15f else 1f }, filterQuality = FilterQuality.None)
+                img != null -> Image(img, "红果登录二维码", Modifier.fillMaxSize().padding(16.dp).graphicsLayer { alpha = if (dead) 0.15f else 1f }, filterQuality = FilterQuality.None)
                 !dead -> Spinner(Color(0xFF8A8C94))
             }
             if (dead) Label("点一下\n换新的", 30, color = Color(0xFF111218), maxLines = 2)

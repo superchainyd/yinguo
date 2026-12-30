@@ -1,8 +1,11 @@
 package com.kankan.duanju.player
 
 import android.content.Context
+import android.hardware.display.DisplayManager
+import android.os.Handler
 import android.os.SystemClock
 import android.util.Log
+import android.view.Display
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -28,11 +31,14 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.LoadControl
+import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
+import androidx.media3.exoplayer.video.VideoRendererEventListener
 import androidx.media3.session.MediaSession
 import com.kankan.duanju.data.CoreClient
 import java.io.File
@@ -323,6 +329,17 @@ class Deck(private val context: Context, http: OkHttpClient, private val scope: 
         val renderers = object : DefaultRenderersFactory(context) {
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
                 DefaultAudioSink.Builder(context).setAudioProcessors(arrayOf(slot.loudness)).build()
+
+            override fun buildVideoRenderers(
+                context: Context, mode: Int, selector: MediaCodecSelector, fallback: Boolean, handler: Handler,
+                listener: VideoRendererEventListener, joinMs: Long, out: ArrayList<Renderer>,
+            ) {
+                super.buildVideoRenderers(context, mode, selector, fallback, handler, listener, joinMs, out)
+                if (!HevcSupport.system) {
+                    val display = context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
+                    out += HevcRenderer(joinMs, handler, listener, display?.refreshRate ?: 60f)
+                }
+            }
         }.setEnableDecoderFallback(true)
         slot.exo = ExoPlayer.Builder(context, renderers).setLoadControl(slot.buffering).build().apply {
             setAudioAttributes(AUDIO, false)

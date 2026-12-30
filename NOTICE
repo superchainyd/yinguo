@@ -17,3 +17,6 @@ app/src/main/java/dev/margbug/mydouyin/core、app/src/main/assets/douyin-login-l
 - douyin-login-layout.js：登录框按屏幕高度放大。
 
 红果接口使用 openhongguo  https://github.com/beilunyang/openhongguo  (Apache-2.0)。
+
+H.265 软件解码使用 FFmpeg 8.1.4  https://ffmpeg.org  (LGPL-2.1-or-later)，未改源码，只启用 hevc 解码器，
+静态编进 libyg_hevc.so；源码地址、校验值和编译参数见 tools/build-native.sh，许可全文见 licenses/FFmpeg-LGPL-2.1.txt。

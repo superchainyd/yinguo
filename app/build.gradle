@@ -13,8 +13,8 @@ android {
     applicationId 'com.kankan.duanju'
     minSdk 28
     targetSdk 34
-    versionCode 3
-    versionName '1.0.2'
+    versionCode 4
+    versionName '1.0.3'
     ndk { abiFilters 'arm64-v8a' }
   }
 
@@ -62,7 +62,7 @@ android {
 tasks.named('preBuild') {
   doFirst {
     def dir = file('src/main/jniLibs/arm64-v8a')
-    ['libmydouyin_rust.so', 'libhg_bridge.so'].each {
+    ['libmydouyin_rust.so', 'libhg_bridge.so', 'libyg_hevc.so'].each {
       if (!new File(dir, it).exists()) throw new GradleException("缺少 $it，请先运行 tools/build-native.sh")
     }
   }

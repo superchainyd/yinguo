@@ -7,6 +7,7 @@ local.properties
 .private/
 artifacts/
 native/rust-core/target/
+native/hevc/build/
 app/src/main/jniLibs/
 *.apk
 *.jks

@@ -17,13 +17,14 @@
 
 - `app/`：Compose 界面。`ui/Stage.kt` 是两个平台共用的播放台，`ui/Look.kt` 的 `Frame` 决定版式和缩放。
 - `native/rust-core`：抖音接口与签名；`native/hg-bridge`：红果接口与解密代理。两者在应用进程内监听回环地址。
+- `native/hevc`：自带的 H.265 软件解码（FFmpeg），给系统里没有 H.265 的车机用（如部分 8295），视频和 HEIC 封面共用；系统能解时不启用。
 - 列表接在旧内容后面而不是替换，免得正要点的卡片被换掉。
 - 发给回环地址的请求不走系统代理（`CoreClient.LoopbackDirect`），车机设了代理也能用。
 
 ## 构建
 
 ```bash
-tools/build-native.sh        # 首次必跑，之后改了 native/ 才需要；要 Rust、Go、NDK 28.2
+tools/build-native.sh        # 首次必跑，之后改了 native/ 才需要；要 Rust、Go、NDK 28.2，会从官网下载 FFmpeg 源码
 ./gradlew :app:assembleRelease
 ```
 
